@@ -1,5 +1,7 @@
 # PSB · Portable Status Bar
 
+<img src="icons/psb-app.png" alt="PSB icon" width="64" height="64">
+
 A compact desktop overlay for free disk space and your Codex and Antigravity quotas.
 
 **If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
@@ -67,6 +69,6 @@ python status_bar.py --verify
 With PyInstaller and Inno Setup installed, run these commands from the repo root in PowerShell. The installer is written to `dist/PSB-Setup.exe`.
 
 ```powershell
-python -m PyInstaller --noconfirm --onefile --windowed --name PSB --add-data 'icons;icons' status_bar.py
+python -m PyInstaller --noconfirm --onefile --windowed --name PSB --icon icons/psb-app.ico --add-data 'icons;icons' status_bar.py
 ISCC.exe packaging/PSB.iss
 ```

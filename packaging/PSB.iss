@@ -7,6 +7,7 @@ DefaultGroupName=Portable Status Bar
 PrivilegesRequired=lowest
 OutputDir=..\dist
 OutputBaseFilename=PSB-Setup
+SetupIconFile=..\icons\psb-app.ico
 UninstallDisplayIcon={app}\PSB.exe
 CloseApplications=yes
 WizardStyle=modern
