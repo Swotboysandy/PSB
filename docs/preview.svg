@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" role="img" aria-labelledby="title desc">
+  <title id="title">Portable Status Bar preview</title>
+  <desc id="desc">Sample drive space and AI quotas with a tooltip showing the time until reset.</desc>
+  <rect width="720" height="270" rx="22" fill="#0d1117"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="36" y="52" fill="#f0f5fb" font-size="26" font-weight="700">Portable Status Bar</text>
+    <text x="36" y="80" fill="#adc0d8" font-size="15">Disk space and AI quota at a glance</text>
+    <g fill="#171e28" stroke="#2b3746">
+      <rect x="36" y="109" width="128" height="40" rx="8"/>
+      <rect x="174" y="109" width="128" height="40" rx="8"/>
+      <rect x="36" y="166" width="292" height="46" rx="9"/>
+      <rect x="340" y="166" width="344" height="46" rx="9"/>
+    </g>
+    <g font-size="15" fill="#eff5ff">
+      <text x="50" y="134">C: 21.4 GiB free</text>
+      <text x="188" y="134">F: 8.3 GiB free</text>
+      <text x="52" y="194" font-weight="650">Codex</text>
+      <text x="356" y="194" font-weight="650">Antigravity</text>
+      <text x="123" y="194" fill="#a8c8f0">5h 82%</text>
+      <text x="225" y="194" fill="#ff9a92">7d 9%</text>
+      <text x="471" y="194" fill="#a8c8f0">5h 74%</text>
+      <text x="573" y="194" fill="#a8c8f0">7d 51%</text>
+    </g>
+    <g fill="none" stroke="#495567">
+      <circle cx="193" cy="189" r="8"/><circle cx="291" cy="189" r="8"/>
+      <circle cx="541" cy="189" r="8"/><circle cx="643" cy="189" r="8"/>
+    </g>
+    <g fill="none" stroke="#a8c8f0" stroke-width="2" stroke-linecap="round">
+      <path d="M193 181a8 8 0 0 1 8 8m-8 0h8"/>
+      <path d="M541 181a8 8 0 1 1-8 8m8 0h-8"/>
+      <path d="M643 181a8 8 0 0 1 6 13m-6-5 6 5"/>
+    </g>
+    <path d="M291 181a8 8 0 0 1 5 2m-5 6 5-6" fill="none" stroke="#ffbc83" stroke-width="2" stroke-linecap="round"/>
+    <path d="M136 222h48l9-8 9 8h48v30H136z" fill="#243140"/>
+    <text x="193" y="242" fill="#f0f5fb" font-size="13" text-anchor="middle">Reset in 1h 16m</text>
+  </g>
+</svg>

@@ -1,14 +1,40 @@
-# Portable Status Bar
+# PSB · Portable Status Bar
 
-A draggable desktop overlay for disk space and AI quota. Hover over a quota or its clock ring to see the time until reset. Use Layout to switch between horizontal, stacked, and vertical rows.
+A compact desktop overlay for free disk space and your Codex and Antigravity quotas.
 
-Run `python status_bar.py` with Python 3 and Tkinter. Quota data uses your existing Codex and Antigravity CLI sign-ins when available. Windows has been tested. The macOS interface has not been runtime-tested.
+**If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
 
-Run `python status_bar.py --verify` to check the quota tooltip, dragging, and corner alignment.
+![Illustrated PSB preview with drive space, quota clock rings, and a reset tooltip](docs/preview.svg)
 
-## Contributing
+*Illustrated preview with sample values.*
 
-- [Open an issue](https://github.com/Swotboysandy/PSB/issues/new) to report a bug or suggest a feature. For bugs, include your operating system, Python version, steps to reproduce, and what you expected to see. Remove any credentials from logs or screenshots before sharing.
-- To contribute code, [fork the repo](https://github.com/Swotboysandy/PSB/fork), create a branch, and commit your changes there. Run the verification command above, then [open a pull request](https://github.com/Swotboysandy/PSB/compare) against `main`. Describe what changed and how you tested it.
+## Quick start
 
-If the bar is useful to you, [star PSB on GitHub](https://github.com/Swotboysandy/PSB) using the **Star** button at the top of the repo.
+Download or clone the repository. From its folder, run the app with Python 3 and Tkinter.
+
+```sh
+python status_bar.py
+```
+
+On macOS, use `python3` if that’s how Python is installed. PSB has been tested on Windows. The macOS version has yet to be tested on a Mac.
+
+## Use the bar
+
+| Control | What it does |
+| --- | --- |
+| Drive labels | Show free space in GiB. |
+| Quota labels | Show the quota window and percentage remaining. |
+| Clock rings | Hover over a ring or percentage for the live reset countdown. |
+| Drag to move | Drag the bar to the nearest screen corner. |
+| Layout · − · + | Switch between horizontal, stacked, and vertical layouts or adjust the size. |
+
+Quota readings use your existing Codex CLI and Antigravity CLI (`agy`) sign-ins. A provider can show **Unavailable** if PSB cannot get a reading. Claude is currently a placeholder.
+
+## Contribute
+
+- [Open an issue](https://github.com/Swotboysandy/PSB/issues/new) to report a bug or suggest a feature. For bugs, include your OS, Python version, steps to reproduce, and what you expected. Remove credentials from any logs or screenshots.
+- [Fork the repo](https://github.com/Swotboysandy/PSB/fork), create a branch, and commit your changes. Run the check below, then [open a pull request](https://github.com/Swotboysandy/PSB/compare) against `main` with a summary and test results.
+
+```sh
+python status_bar.py --verify
+```
