@@ -2,7 +2,7 @@
 
 <img src="icons/psb-app.png" alt="PSB icon" width="64" height="64">
 
-A compact desktop overlay for free disk space and your Codex and Antigravity quotas.
+Portable Status Bar (PSB) is a small, always-on-top desktop overlay for free disk space and AI coding quotas. Keep it in a screen corner while you work to see how much quota remains and when it resets.
 
 **If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
 
@@ -29,6 +29,18 @@ A compact desktop overlay for free disk space and your Codex and Antigravity quo
 
 </details>
 
+## What PSB shows
+
+| Feature | Details |
+| --- | --- |
+| Drive space | Free storage in GiB. The current Windows build reads `C:` and `F:`. |
+| Codex quota | Remaining allowance and reset times from the signed-in Codex CLI. |
+| Antigravity quota | Remaining allowance and reset times from the signed-in Antigravity CLI (`agy`). |
+| Reset clocks | Hover over a quota percentage or its clock ring to see the time until that window resets. |
+| Layout | Choose a single row, a stacked layout, or a vertical column. Drag to snap to a corner and use **−** or **+** to resize. PSB remembers these preferences. |
+
+The quota percentage is the **allowance remaining**. Labels such as `5h` and `7d` identify the window. The hover countdown shows the **time remaining until reset**.
+
 ## Quick start
 
 **Windows** · Download `PSB-Setup.exe` from [GitHub Releases](https://github.com/Swotboysandy/PSB/releases/latest), run the installer, then open **Portable Status Bar** from Start. The installer includes Python and Tkinter.
@@ -41,19 +53,14 @@ python status_bar.py
 
 On macOS, use `python3` if that’s how Python is installed. PSB has been tested on Windows. The macOS version has yet to be tested on a Mac.
 
-## Use the bar
+For live quotas, install and sign in to the CLI for each provider you want to track. Open the agent itself to chat or run coding tasks.
 
-| Control | What it does |
-| --- | --- |
-| Drive labels | Show free space in GiB. |
-| Quota labels | Show the quota window and percentage remaining. |
-| Clock rings | Hover over a ring or percentage for the live reset countdown. |
-| Drag to move | Drag the bar to the nearest screen corner. |
-| Layout · − · + | Switch between horizontal, stacked, and vertical layouts or adjust the size. |
+## How it works
 
-Quota readings use your existing Codex CLI and Antigravity CLI (`agy`) sign-ins.
+PSB uses Python and Tkinter for the overlay. It checks free space through the operating system and reads quota data through your existing CLI sessions. No separate PSB account is required. Appearance settings are stored locally in `~/.config/portable-status-bar.json`.
 
-PSB monitors agent usage. Open the agent itself to chat or run coding tasks.
+- [`status_bar.py`](status_bar.py) contains the overlay, quota readers, and reset clocks.
+- [`packaging/PSB.iss`](packaging/PSB.iss) defines the Windows installer and Start menu shortcut.
 
 ## Contribute
 
