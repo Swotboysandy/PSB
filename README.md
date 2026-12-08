@@ -4,9 +4,27 @@ A compact desktop overlay for free disk space and your Codex and Antigravity quo
 
 **If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
 
-![Illustrated PSB preview with drive space, quota clock rings, and a reset tooltip](docs/preview.svg)
+![Windows desktop illustration showing PSB tucked above the taskbar in the bottom-right corner](docs/desktop.svg)
 
-*Illustrated preview with sample values.*
+*Illustrated desktop with sample values. PSB can snap to any screen corner.*
+
+<details>
+<summary>See the controls up close or view the text preview</summary>
+
+![Close-up of PSB with drive space, quota clock rings, and a reset tooltip](docs/preview.svg)
+
+```text
+                                      +-----------------------------+
+                                      | C: 21.4 GiB  F: 8.3 GiB    |
+                                      | Codex       5h 82%   7d  9% |
+                                      | Antigravity 5h 74%   7d 51% |
+                                      | Drag       Layout    -   +  |
+                                      +-----------------------------+
+----------------------------------------------------------------------
+ [Start] [Search]                                           17:38
+```
+
+</details>
 
 ## Quick start
 
