@@ -12,14 +12,14 @@
       <rect x="340" y="166" width="344" height="46" rx="9"/>
     </g>
     <g font-size="15" fill="#eff5ff">
-      <text x="50" y="134">C: 21.4 GiB free</text>
-      <text x="188" y="134">F: 8.3 GiB free</text>
-      <text x="52" y="194" font-weight="650">Codex</text>
-      <text x="356" y="194" font-weight="650">Antigravity</text>
-      <text x="123" y="194" fill="#a8c8f0">5h 82%</text>
-      <text x="225" y="194" fill="#ff9a92">7d 9%</text>
-      <text x="471" y="194" fill="#a8c8f0">5h 74%</text>
-      <text x="573" y="194" fill="#a8c8f0">7d 51%</text>
+      <text x="50" y="134">C: 128 GiB free</text>
+      <text x="188" y="134">D: 256 GiB free</text>
+      <text x="52" y="194" font-weight="650">Agent A</text>
+      <text x="356" y="194" font-weight="650">Agent B</text>
+      <text x="123" y="194" fill="#a8c8f0">5h 68%</text>
+      <text x="225" y="194" fill="#ff9a92">7d 12%</text>
+      <text x="471" y="194" fill="#a8c8f0">5h 91%</text>
+      <text x="573" y="194" fill="#a8c8f0">7d 54%</text>
     </g>
     <g fill="none" stroke="#495567">
       <circle cx="193" cy="189" r="8"/><circle cx="291" cy="189" r="8"/>
@@ -32,6 +32,6 @@
     </g>
     <path d="M291 181a8 8 0 0 1 5 2m-5 6 5-6" fill="none" stroke="#ffbc83" stroke-width="2" stroke-linecap="round"/>
     <path d="M136 222h48l9-8 9 8h48v30H136z" fill="#243140"/>
-    <text x="193" y="242" fill="#f0f5fb" font-size="13" text-anchor="middle">Reset in 1h 16m</text>
+    <text x="193" y="242" fill="#f0f5fb" font-size="13" text-anchor="middle">Reset in 2h 10m</text>
   </g>
 </svg>

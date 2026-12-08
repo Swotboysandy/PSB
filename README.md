@@ -6,7 +6,7 @@ A compact desktop overlay for free disk space and your Codex and Antigravity quo
 
 ![Windows desktop illustration showing PSB tucked above the taskbar in the bottom-right corner](docs/desktop.svg)
 
-*Illustrated desktop with sample values. PSB can snap to any screen corner.*
+*Fictional desktop with example drives and AI agents. PSB can snap to any screen corner.*
 
 <details>
 <summary>See the controls up close or view the text preview</summary>
@@ -15,14 +15,14 @@ A compact desktop overlay for free disk space and your Codex and Antigravity quo
 
 ```text
                                       +-----------------------------+
-                                      | C: 21.4 GiB  F: 8.3 GiB    |
-                                      | Codex       5h 82%   7d  9% |
-                                      | Claude      Unavailable     |
-                                      | Antigravity 5h 74%   7d 51% |
+                                      | C: 128 GiB  D: 256 GiB    |
+                                      | Agent A     5h 68%   7d  12% |
+                                      | Agent C     5h 36%          |
+                                      | Agent B     5h 91%   7d 54% |
                                       | Drag       Layout    -   +  |
                                       +-----------------------------+
 ----------------------------------------------------------------------
- [Start] [Search]                                           17:38
+ [Start] [Search]                                           10:24
 ```
 
 </details>
@@ -49,7 +49,7 @@ On macOS, use `python3` if that’s how Python is installed. PSB has been tested
 | Drag to move | Drag the bar to the nearest screen corner. |
 | Layout · − · + | Switch between horizontal, stacked, and vertical layouts or adjust the size. |
 
-Quota readings use your existing Codex CLI and Antigravity CLI (`agy`) sign-ins. A provider can show **Unavailable** if PSB cannot get a reading. Claude is currently a placeholder.
+Quota readings use your existing Codex CLI and Antigravity CLI (`agy`) sign-ins.
 
 PSB monitors agent usage. Open the agent itself to chat or run coding tasks.
 

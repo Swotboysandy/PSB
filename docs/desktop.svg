@@ -31,14 +31,14 @@
       <rect x="757" y="402" width="171" height="24" rx="5"/>
     </g>
     <g font-size="12" fill="#eff5ff">
-      <text x="768" y="302">C: 21.4 GiB   ·   F: 8.3 GiB</text>
-      <text x="628" y="331">Claude</text>
-      <text x="749" y="331" fill="#a7b2c1">Unavailable</text>
-      <text x="628" y="360">Codex</text>
-      <text x="628" y="389">Antigravity</text>
+      <text x="768" y="302">C: 128 GiB   ·   D: 256 GiB</text>
+      <text x="628" y="331">Agent C</text>
+      <text x="749" y="331" fill="#ffbb78">5h 36%</text>
+      <text x="628" y="360">Agent A</text>
+      <text x="628" y="389">Agent B</text>
       <text x="769" y="418">Drag to move   Layout   −   +</text>
-      <text x="749" y="360" fill="#a8c8f0">5h 82%</text><text x="839" y="360" fill="#ff9a92">7d 9%</text>
-      <text x="749" y="389" fill="#a8c8f0">5h 74%</text><text x="839" y="389" fill="#a8c8f0">7d 51%</text>
+      <text x="749" y="360" fill="#a8c8f0">5h 68%</text><text x="839" y="360" fill="#ff9a92">7d 12%</text>
+      <text x="749" y="389" fill="#a8c8f0">5h 91%</text><text x="839" y="389" fill="#a8c8f0">7d 54%</text>
     </g>
     <g fill="none" stroke="#a8c8f0" stroke-linecap="round">
       <circle cx="806" cy="356" r="6"/><path d="M806 356h5"/>
@@ -53,6 +53,6 @@
     <text x="419" y="471" font-size="12" fill="#d3e0ee">Search</text>
     <rect x="540" y="458" width="17" height="16" rx="4" fill="#edbe65"/>
     <rect x="567" y="458" width="17" height="16" rx="4" fill="#6ac5df"/>
-    <text x="916" y="471" text-anchor="end" fill="#eff5ff" font-size="13">17:38</text>
+    <text x="916" y="471" text-anchor="end" fill="#eff5ff" font-size="13">10:24</text>
   </g>
 </svg>
