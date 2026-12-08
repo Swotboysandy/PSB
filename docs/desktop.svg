@@ -24,13 +24,16 @@
     <path d="M205 93v305" stroke="#334054"/>
     <g transform="translate(0 14)">
     <g fill="#111820" stroke="#4a627c">
-      <rect x="757" y="315" width="171" height="24" rx="5"/>
+      <rect x="757" y="286" width="171" height="24" rx="5"/>
+      <rect x="616" y="315" width="312" height="24" rx="5"/>
       <rect x="616" y="344" width="312" height="24" rx="5"/>
       <rect x="616" y="373" width="312" height="24" rx="5"/>
       <rect x="757" y="402" width="171" height="24" rx="5"/>
     </g>
     <g font-size="12" fill="#eff5ff">
-      <text x="768" y="331">C: 21.4 GiB   ·   F: 8.3 GiB</text>
+      <text x="768" y="302">C: 21.4 GiB   ·   F: 8.3 GiB</text>
+      <text x="628" y="331">Claude</text>
+      <text x="749" y="331" fill="#a7b2c1">Unavailable</text>
       <text x="628" y="360">Codex</text>
       <text x="628" y="389">Antigravity</text>
       <text x="769" y="418">Drag to move   Layout   −   +</text>

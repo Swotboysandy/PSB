@@ -17,6 +17,7 @@ A compact desktop overlay for free disk space and your Codex and Antigravity quo
                                       +-----------------------------+
                                       | C: 21.4 GiB  F: 8.3 GiB    |
                                       | Codex       5h 82%   7d  9% |
+                                      | Claude      Unavailable     |
                                       | Antigravity 5h 74%   7d 51% |
                                       | Drag       Layout    -   +  |
                                       +-----------------------------+
@@ -28,7 +29,9 @@ A compact desktop overlay for free disk space and your Codex and Antigravity quo
 
 ## Quick start
 
-Download or clone the repository. From its folder, run the app with Python 3 and Tkinter.
+**Windows** · Download `PSB-Setup.exe` from [GitHub Releases](https://github.com/Swotboysandy/PSB/releases/latest), run the installer, then open **Portable Status Bar** from Start. The installer includes Python and Tkinter.
+
+**Run from source** · Download or clone the repository and run this command with Python 3 and Tkinter.
 
 ```sh
 python status_bar.py
@@ -48,6 +51,8 @@ On macOS, use `python3` if that’s how Python is installed. PSB has been tested
 
 Quota readings use your existing Codex CLI and Antigravity CLI (`agy`) sign-ins. A provider can show **Unavailable** if PSB cannot get a reading. Claude is currently a placeholder.
 
+PSB monitors agent usage. Open the agent itself to chat or run coding tasks.
+
 ## Contribute
 
 - [Open an issue](https://github.com/Swotboysandy/PSB/issues/new) to report a bug or suggest a feature. For bugs, include your OS, Python version, steps to reproduce, and what you expected. Remove credentials from any logs or screenshots.
@@ -55,4 +60,13 @@ Quota readings use your existing Codex CLI and Antigravity CLI (`agy`) sign-ins.
 
 ```sh
 python status_bar.py --verify
+```
+
+### Build the Windows installer
+
+With PyInstaller and Inno Setup installed, run these commands from the repo root in PowerShell. The installer is written to `dist/PSB-Setup.exe`.
+
+```powershell
+python -m PyInstaller --noconfirm --onefile --windowed --name PSB --add-data 'icons;icons' status_bar.py
+ISCC.exe packaging/PSB.iss
 ```
