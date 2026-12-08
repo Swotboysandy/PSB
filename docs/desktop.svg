@@ -22,6 +22,7 @@
       <path d="M237 206h106m-106 90h125m-136 26h181" stroke="#4f6681"/>
     </g>
     <path d="M205 93v305" stroke="#334054"/>
+    <g transform="translate(0 14)">
     <g fill="#111820" stroke="#4a627c">
       <rect x="757" y="315" width="171" height="24" rx="5"/>
       <rect x="616" y="344" width="312" height="24" rx="5"/>
@@ -41,6 +42,7 @@
       <circle cx="895" cy="356" r="6" stroke="#ffbc83"/><path d="M895 356l3-4" stroke="#ffbc83"/>
       <circle cx="806" cy="385" r="6"/><path d="M806 385l-4 3"/>
       <circle cx="895" cy="385" r="6"/><path d="M895 385v4"/>
+    </g>
     </g>
     <rect x="12" y="444" width="936" height="44" fill="#142133"/>
     <path d="M368 458h7v7h-7z m9 0h7v7h-7z m-9 9h7v7h-7z m9 0h7v7h-7z" fill="#80c5ff"/>
