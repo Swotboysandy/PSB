@@ -1,0 +1,12 @@
+# PSB (Portable Status Bar)
+
+> PSB is a desktop overlay for free disk space and AI coding quotas. The Windows x64 installer bundles Python and Tkinter.
+
+PSB displays remaining allowance and reset countdowns for the Codex CLI and Antigravity CLI using existing sign-ins. It has horizontal, stacked, and vertical layouts, along with corner snapping and size controls. Windows has been tested. The macOS source version has not been runtime-tested.
+
+## Official sources
+
+- [README](https://github.com/Swotboysandy/PSB#readme): Overview, supported providers, and setup instructions
+- [Latest release](https://github.com/Swotboysandy/PSB/releases/latest): Windows installer
+- [Source code](https://github.com/Swotboysandy/PSB/blob/main/status_bar.py): Overlay, drive readings, and quota integrations
+- [Issues](https://github.com/Swotboysandy/PSB/issues): Bug reports and feature requests
