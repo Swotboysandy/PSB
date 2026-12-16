@@ -2,7 +2,7 @@
 
 <img src="icons/psb-app.png" alt="PSB icon" width="64" height="64">
 
-Portable Status Bar (PSB) is a small, always-on-top desktop overlay for free disk space and AI coding quotas. Keep it in a screen corner while you work to see how much quota remains and when it resets.
+Portable Status Bar (PSB) is an always-on-top Windows desktop widget for monitoring Codex and Google Antigravity usage limits. It shows your remaining AI coding quota, countdowns to rate-limit resets, and free disk space in a corner of your screen.
 
 **If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
 
