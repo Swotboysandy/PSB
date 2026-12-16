@@ -55,6 +55,8 @@ On macOS, use `python3` if that’s how Python is installed. PSB has been tested
 
 For live quotas, install and sign in to the CLI for each provider you want to track. Open the agent itself to chat or run coding tasks.
 
+**Claude Code** appears in the PSB preview. Live Claude Code usage limits and reset countdowns are not available yet.
+
 ## How it works
 
 PSB uses Python and Tkinter for the overlay. It checks free space through the operating system and reads quota data through your existing CLI sessions. No separate PSB account is required. Appearance settings are stored locally in `~/.config/portable-status-bar.json`.
