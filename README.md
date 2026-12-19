@@ -2,13 +2,13 @@
 
 <img src="icons/psb-app.png" alt="PSB icon" width="64" height="64">
 
-Portable Status Bar (PSB) is an always-on-top Windows desktop widget for monitoring Codex and Google Antigravity usage limits. It shows your remaining AI coding quota, countdowns to rate-limit resets, and free disk space in a corner of your screen.
+Portable Status Bar (PSB) is an always-on-top Windows desktop widget for monitoring Codex, Claude, and Google Antigravity usage limits. It shows your remaining AI coding quota, countdowns to rate-limit resets, and free disk space anywhere on your screen.
 
 **If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
 
 ![Windows desktop illustration showing PSB tucked above the taskbar in the bottom-right corner](docs/desktop.svg)
 
-*Fictional desktop with example drives and AI agents. PSB can snap to any screen corner.*
+*Fictional desktop with example drives and AI agents. PSB can be dragged anywhere or dodge to another corner.*
 
 <details>
 <summary>See the controls up close or view the text preview</summary>
@@ -35,9 +35,10 @@ Portable Status Bar (PSB) is an always-on-top Windows desktop widget for monitor
 | --- | --- |
 | Drive space | Free storage in GiB. The current Windows build reads `C:` and `F:`. |
 | Codex quota | Remaining allowance and reset times from the signed-in Codex CLI. |
+| Claude quota | Remaining 5h and 7d allowance from Claude Code's status line (`claude_status.py`), with a fallback to Claude Desktop's local `plan-usage-history.json` when no live CLI cache is available. |
 | Antigravity quota | Remaining allowance and reset times from the signed-in Antigravity CLI (`agy`). |
 | Reset clocks | Hover over a quota percentage or its clock ring to see the time until that window resets. |
-| Layout | Choose a single row, a stacked layout, or a vertical column. Drag to snap to a corner and use **−** or **+** to resize. PSB remembers these preferences. |
+| Layout & placement | Choose a single row, a stacked layout, or a vertical column. Drag PSB anywhere on screen, use **−** or **+** to resize, or shake the mouse over it rapidly to send it fleeing to another corner. PSB remembers these preferences. |
 
 The quota percentage is the **allowance remaining**. Labels such as `5h` and `7d` identify the window. The hover countdown shows the **time remaining until reset**.
 
@@ -55,13 +56,12 @@ On macOS, use `python3` if that’s how Python is installed. PSB has been tested
 
 For live quotas, install and sign in to the CLI for each provider you want to track. Open the agent itself to chat or run coding tasks.
 
-**Claude Code** appears in the PSB preview. Live Claude Code usage limits and reset countdowns are not available yet.
-
 ## How it works
 
-PSB uses Python and Tkinter for the overlay. It checks free space through the operating system and reads quota data through your existing CLI sessions. No separate PSB account is required. Appearance settings are stored locally in `~/.config/portable-status-bar.json`.
+PSB uses Python and Tkinter for the overlay. It checks free space through the operating system and reads quota data through your existing CLI sessions (plus Claude Desktop's local usage history fallback on Windows). No separate PSB account is required. Appearance and position settings are stored locally in `~/.config/portable-status-bar.json`.
 
 - [`status_bar.py`](status_bar.py) contains the overlay, quota readers, and reset clocks.
+- [`claude_status.py`](claude_status.py) saves Claude Code CLI `statusLine` quota snapshots for PSB.
 - [`packaging/PSB.iss`](packaging/PSB.iss) defines the Windows installer and Start menu shortcut.
 
 ## Contribute

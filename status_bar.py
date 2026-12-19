@@ -6,6 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import queue
+import random
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,8 @@ ROOT = Path(__file__).resolve().parent
 SETTINGS = Path.home() / ".config" / "portable-status-bar.json"
 WINDOWS = sys.platform == "win32"
 FLAGS = subprocess.CREATE_NO_WINDOW if WINDOWS else 0
-BG, TILE, TEXT, MUTED = "#111318", "#12151b", "#eef2f8", "#a7b2c1"
+BG, TILE, TEXT, MUTED = "#111318", "#17212d", "#eef2f8", "#a7b2c1"
+TILE_EDGE = "#34465a"
 TRANSPARENCY_KEY = "#010203"
 EDGE_INSET = 8
 TOP_INSET = 28 if sys.platform == "darwin" else EDGE_INSET
@@ -59,6 +61,58 @@ def iso_timestamp(value):
         return parsed.timestamp() if parsed.tzinfo is not None else None
     except (AttributeError, ValueError, OverflowError):
         return None
+
+
+CLAUDE_CACHE = SETTINGS.with_name("psb-claude-quota.json")
+
+
+def _claude_desktop_history():
+    base = Path(os.environ.get("LOCALAPPDATA", "")) / "Claude-Data"
+    candidates = sorted(
+        base.glob("claude_*/plan-usage-history.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    ) if base.is_dir() else []
+    if not candidates:
+        return []
+    data = json.loads(candidates[0].read_text(encoding="utf-8"))
+    samples = data.get("samples")
+    if not isinstance(samples, list) or not samples:
+        return []
+    latest = samples[-1]
+    if not isinstance(latest, dict):
+        return []
+    sample_ts = latest.get("t")
+    usage = latest.get("u")
+    if not isinstance(sample_ts, (int, float)) or not isinstance(usage, dict):
+        return []
+    age = time.time() - sample_ts / 1000.0
+    rows = []
+    for key, label, span in (("fh", "5h", 18000), ("sd", "7d", 604800)):
+        used = usage.get(key)
+        if type(used) in (int, float) and 0 <= used <= 100 and 0 <= age < span:
+            rows.append((label, 100 - used, None, span))
+    return rows
+
+
+def claude():
+    rows = []
+    try:
+        snapshot = json.loads(CLAUDE_CACHE.read_text(encoding="utf-8"))
+        now = time.time()
+        for key, label, span in (("five_hour", "5h", 18000), ("seven_day", "7d", 604800)):
+            window = snapshot.get(key)
+            if not isinstance(window, dict):
+                continue
+            used, reset = window.get("used_percentage"), window.get("resets_at")
+            if (type(used) in (int, float) and 0 <= used <= 100
+                    and type(reset) in (int, float) and now < reset <= now + span + 3600):
+                rows.append((label, 100 - used, reset, span))
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    if rows:
+        return rows
+    return _claude_desktop_history()
 
 
 def countdown(reset, now):
@@ -181,6 +235,11 @@ class Bar:
         self.mode = self.settings.get("layout", "stacked")
         self.zoom = int(self.settings.get("zoom", 100))
         self.corner = self.settings.get("corner", "bottom-right")
+        self.free_pos = bool(self.settings.get("free_pos", False))
+        self.pos_x = self.settings.get("x")
+        self.pos_y = self.settings.get("y")
+        self.motion_samples = []
+        self.last_flee = 0.0
         self.provider_data = {}
         self.inbox = queue.Queue()
         self.icons = {}
@@ -213,22 +272,36 @@ class Bar:
             root.update_idletasks()
         self.dock()
         root.after(150, self.receive)
-        root.after(300, self.refresh_quota)
+        self.antigravity_failures = 0
+        root.after(300, self.refresh_quota, "Codex", codex)
+        root.after(300, self.refresh_quota, "Claude", claude)
+        root.after(300, self.refresh_quota, "Antigravity", antigravity)
         root.after(60000, self.refresh_drives)
         root.after(15000, self.refresh_clocks)
 
     def place(self, x, y):
         x = max(0, min(x, self.root.winfo_screenwidth() - self.root.winfo_reqwidth()))
         y = max(TOP_INSET, min(y, self.root.winfo_screenheight() - self.root.winfo_reqheight() - BOTTOM_INSET))
-        self.root.geometry(f"+{x}+{y}")
+        self.pos_x, self.pos_y = int(x), int(y)
+        self.root.geometry(f"+{self.pos_x}+{self.pos_y}")
 
     def dock(self):
         root = self.root
+        if self.free_pos and isinstance(self.pos_x, (int, float)) and isinstance(self.pos_y, (int, float)):
+            self.place(int(self.pos_x), int(self.pos_y))
+            return
         self.place(*corner_position(self.corner, root.winfo_reqwidth(), root.winfo_reqheight(),
                                     root.winfo_screenwidth(), root.winfo_screenheight()))
 
     def save(self):
-        self.settings.update(corner=self.corner, layout=self.mode, zoom=self.zoom)
+        self.settings.update(
+            corner=self.corner,
+            layout=self.mode,
+            zoom=self.zoom,
+            free_pos=self.free_pos,
+            x=self.pos_x,
+            y=self.pos_y,
+        )
         SETTINGS.parent.mkdir(parents=True, exist_ok=True)
         temporary = SETTINGS.with_suffix(".tmp")
         temporary.write_text(json.dumps(self.settings), encoding="utf-8")
@@ -238,8 +311,53 @@ class Bar:
         target.bind("<ButtonPress-1>", self.pickup)
         target.bind("<B1-Motion>", self.drag)
         target.bind("<ButtonRelease-1>", self.drop)
+        target.bind("<Motion>", self.on_hover_motion, add="+")
+
+    def on_hover_motion(self, event):
+        if self.drag_start:
+            return
+        now = time.monotonic()
+        if now - self.last_flee < 1.0:
+            return
+        self.motion_samples.append((now, event.x_root, event.y_root))
+        cutoff = now - 0.45
+        self.motion_samples = [s for s in self.motion_samples if s[0] >= cutoff]
+        if len(self.motion_samples) < 5:
+            return
+        distance = 0.0
+        reversals = 0
+        prev_dx = 0
+        prev_dy = 0
+        for (_, x0, y0), (_, x1, y1) in zip(self.motion_samples, self.motion_samples[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            distance += math.hypot(dx, dy)
+            if abs(dx) >= 6:
+                if prev_dx and (dx > 0) != (prev_dx > 0):
+                    reversals += 1
+                prev_dx = dx
+            if abs(dy) >= 6:
+                if prev_dy and (dy > 0) != (prev_dy > 0):
+                    reversals += 1
+                prev_dy = dy
+        if (reversals >= 3 and distance >= 180) or distance >= 450:
+            self.motion_samples.clear()
+            self.last_flee = now
+            self.flee_to_other_corner()
+
+    def flee_to_other_corner(self):
+        root = self.root
+        root.update_idletasks()
+        current = nearest_corner(root.winfo_x(), root.winfo_y(),
+                                 root.winfo_reqwidth(), root.winfo_reqheight(),
+                                 root.winfo_screenwidth(), root.winfo_screenheight())
+        choices = [c for c in ("top-left", "top-right", "bottom-left", "bottom-right") if c != current]
+        self.corner = random.choice(choices)
+        self.free_pos = False
+        self.refresh_layout()
+        self.save()
 
     def pickup(self, event):
+        self.motion_samples.clear()
         self.drag_start = (event.x_root - self.root.winfo_x(), event.y_root - self.root.winfo_y())
 
     def drag(self, event):
@@ -251,7 +369,9 @@ class Bar:
             self.drag_start = None
             root = self.root
             root.update_idletasks()
-            self.corner = nearest_corner(root.winfo_x(), root.winfo_y(),
+            self.pos_x, self.pos_y = root.winfo_x(), root.winfo_y()
+            self.free_pos = True
+            self.corner = nearest_corner(self.pos_x, self.pos_y,
                                          root.winfo_reqwidth(), root.winfo_reqheight(),
                                          root.winfo_screenwidth(), root.winfo_screenheight())
             self.refresh_layout()
@@ -265,6 +385,35 @@ class Bar:
         self.bind_drag(widget)
         return widget
 
+    def surface(self, parent):
+        shell = tk.Frame(parent, bg=self.background)
+        backdrop = tk.Canvas(shell, bg=self.background, highlightthickness=0, borderwidth=0)
+        backdrop.place(x=0, y=0, relwidth=1, relheight=1)
+        content = tk.Frame(shell, bg=TILE)
+        content.pack(padx=13, pady=4)
+        for widget in (shell, backdrop, content):
+            self.bind_drag(widget)
+
+        def draw_edge(event):
+            x, y = event.width - 1, event.height - 1
+            backdrop.delete("surface")
+            for inset, color in ((0, TILE_EDGE), (1, TILE)):
+                diameter = min(x, y) - 2 * inset
+                if diameter < 2:
+                    continue
+                center = inset + diameter / 2
+                right = x - inset
+                bottom = y - inset
+                backdrop.create_oval(inset, inset, inset + diameter, bottom,
+                                     fill=color, outline="", tags="surface")
+                backdrop.create_oval(right - diameter, inset, right, bottom,
+                                     fill=color, outline="", tags="surface")
+                backdrop.create_rectangle(center, inset, x - center, bottom,
+                                          fill=color, outline="", tags="surface")
+
+        backdrop.bind("<Configure>", draw_edge)
+        return shell, content
+
     def logo(self, name):
         if name not in self.icons:
             path = ROOT / "icons" / f"{name.lower()}-color.png"
@@ -277,12 +426,13 @@ class Bar:
         if self.clock_tip:
             self.clock_tip.destroy()
             self.clock_tip = None
-            self.clock_tip_reset = None
+            self.clock_tip_key = None
 
-    def show_clock_tip(self, event, reset):
+    def show_clock_tip(self, event, key):
         if self.drag_start:
             return
         self.hide_clock_tip()
+        _, _, reset, _, _ = self.clocks[key]
         tip = tk.Toplevel(self.root)
         tip.overrideredirect(True)
         tip.attributes("-topmost", True)
@@ -295,25 +445,25 @@ class Bar:
         y = event.y_root - height - 16 if event.y_root > height + 16 else event.y_root + 18
         tip.geometry(f"+{x}+{y}")
         self.clock_tip = tip
-        self.clock_tip_reset = reset
+        self.clock_tip_key = key
 
-    def clock(self, parent, quota_label, reset, duration):
+    def clock(self, parent, key, quota_label, reset, duration):
         diameter = max(11, round(17 * self.zoom / 100))
         ring = tk.Canvas(parent, width=diameter, height=diameter, bg=TILE,
                          highlightthickness=0, borderwidth=0, cursor="fleur")
         ring.pack(side="left", padx=(4, 0))
         self.bind_drag(ring)
         for widget in (quota_label, ring):
-            widget.bind("<Enter>", lambda event: self.show_clock_tip(event, reset))
+            widget.bind("<Enter>", lambda event: self.show_clock_tip(event, key))
             widget.bind("<Leave>", self.hide_clock_tip)
             widget.bind("<ButtonPress-1>", self.hide_clock_tip, add="+")
-        self.clocks.append((ring, reset, duration, diameter))
+        self.clocks[key] = (quota_label, ring, reset, duration, diameter)
 
     def update_clocks(self):
         now = time.time()
         if self.clock_tip:
-            self.clock_tip_label.configure(text=countdown(self.clock_tip_reset, now))
-        for ring, reset, duration, diameter in self.clocks:
+            self.clock_tip_label.configure(text=countdown(self.clocks[self.clock_tip_key][2], now))
+        for _, ring, reset, duration, diameter in self.clocks.values():
             ring.delete("all")
             edge = diameter - 3
             ring.create_oval(3, 3, edge, edge, outline="#495567", width=1)
@@ -338,17 +488,36 @@ class Bar:
         self.update_clocks()
         self.root.after(15000, self.refresh_clocks)
 
+    def storage_values(self):
+        for name, path in drives():
+            try:
+                yield name, f"{shutil.disk_usage(path).free / 2**30:.1f} GiB free"
+            except OSError:
+                yield name, "unavailable"
+
+    def draw_provider(self, name, values):
+        tile = self.provider_tiles[name]
+        if self.clock_tip and self.clock_tip_key[0] == name:
+            self.hide_clock_tip()
+        for key in [key for key in self.clocks if key[0] == name]:
+            del self.clocks[key]
+        for child in tile.winfo_children()[1:]:
+            child.destroy()
+        if not values:
+            self.label(tile, "Unavailable", MUTED)
+        for window, percent, reset, duration in values:
+            label = self.label(tile, f"{window} {percent:.0f}%", quota_color(percent))
+            label.configure(width=len(window) + 5, anchor="w")
+            self.clock(tile, (name, window), label, reset, duration)
+
     def draw(self):
         self.hide_clock_tip()
         for child in self.root.winfo_children():
             child.destroy()
-        self.clocks = []
-        storage = []
-        for name, path in drives():
-            try:
-                storage.append((name, f"{shutil.disk_usage(path).free / 2**30:.1f} GiB free"))
-            except OSError:
-                storage.append((name, "unavailable"))
+        self.clocks = {}
+        self.provider_tiles = {}
+        self.drive_labels = {}
+        storage = list(self.storage_values())
         quota = [(name, self.provider_data.get(name, [])) for name in ("Codex", "Claude", "Antigravity")]
         items = storage + quota
         rows = [items] if self.mode == "horizontal" else [[item] for item in items] if self.mode == "vertical" else [quota, storage]
@@ -361,30 +530,28 @@ class Bar:
             group.pack(side=side)
             self.bind_drag(group)
             for name, value in row:
-                tile = tk.Frame(group, bg=TILE)
-                tile.pack(side="left", padx=(0, 3) if side == "left" else (3, 0), pady=1)
-                self.bind_drag(tile)
+                surface, tile = self.surface(group)
+                surface.pack(side="left", padx=(0, 3) if side == "left" else (3, 0), pady=1)
                 self.label(tile, name, image=self.logo(name))
-                if isinstance(value, list) and value:
-                    for window, percent, reset, duration in value:
-                        quota_label = self.label(tile, f"{window} {percent:.0f}%", quota_color(percent))
-                        self.clock(tile, quota_label, reset, duration)
+                if isinstance(value, list):
+                    self.provider_tiles[name] = tile
+                    self.draw_provider(name, value)
                 else:
-                    self.label(tile, value if isinstance(value, str) else "Unavailable", MUTED)
+                    self.drive_labels[name] = self.label(tile, value, MUTED)
         control_row = tk.Frame(self.root, bg=self.background)
         control_row.pack(fill="x", padx=4, pady=4)
         self.bind_drag(control_row)
-        controls = tk.Frame(control_row, bg=self.background)
-        controls.pack(side=side)
-        self.bind_drag(controls)
+        surface, controls = self.surface(control_row)
+        surface.pack(side=side)
         self.label(controls, "Drag to move", MUTED)
-        menu = tk.Menubutton(controls, text="Layout", bg=TILE, fg=TEXT, activebackground=TILE, activeforeground=TEXT)
+        menu = tk.Menubutton(controls, text="Layout", bg=TILE, fg=TEXT, activebackground=TILE,
+                             activeforeground=TEXT, highlightthickness=0, borderwidth=0, padx=6)
         options = tk.Menu(menu, tearoff=False)
         for mode in ("horizontal", "stacked", "vertical"):
             options.add_command(label=mode.title(), command=lambda mode=mode: self.change(mode=mode))
         menu.configure(menu=options)
         menu.pack(side="left")
-        for text, action in (("−", lambda: self.change(delta=-10)), ("+", lambda: self.change(delta=10)),
+        for text, action in (("-", lambda: self.change(delta=-10)), ("+", lambda: self.change(delta=10)),
                              ("Close", self.root.destroy)):
             tk.Button(controls, text=text, command=action, bg=TILE, fg=TEXT, relief="flat",
                       activebackground="#334054", activeforeground=TEXT).pack(side="left", padx=2)
@@ -403,30 +570,62 @@ class Bar:
 
     def refresh_drives(self):
         if not self.drag_start:
-            self.refresh_layout()
+            storage = dict(self.storage_values())
+            if storage.keys() != self.drive_labels.keys():
+                self.refresh_layout()
+            else:
+                for name, value in storage.items():
+                    label = self.drive_labels[name]
+                    if label.cget("text") != value:
+                        label.configure(text=value)
+                        self.root.after_idle(self.dock)
         self.root.after(60000, self.refresh_drives)
 
-    def refresh_quota(self):
-        def fetch(name, reader):
+    def refresh_quota(self, name, reader):
+        def fetch():
             try:
                 data = reader()
             except (OSError, ValueError, KeyError, TypeError, queue.Empty, subprocess.SubprocessError):
                 data = []
             self.inbox.put((name, data))
 
-        for name, reader in (("Codex", codex), ("Antigravity", antigravity)):
-            threading.Thread(target=fetch, args=(name, reader), daemon=True).start()
-        self.root.after(300000, self.refresh_quota)
+        threading.Thread(target=fetch, daemon=True).start()
 
     def receive(self):
-        updated = False
         if not self.drag_start:
             while not self.inbox.empty():
                 name, values = self.inbox.get_nowait()
+                if name == "Claude":
+                    self.root.after(10000, self.refresh_quota, name, claude)
+                    if values != self.provider_data.get(name):
+                        self.provider_data[name] = values
+                        self.draw_provider(name, values)
+                        self.update_clocks()
+                        self.root.after_idle(self.dock)
+                    continue
+                if name == "Antigravity":
+                    self.antigravity_failures = 0 if values else self.antigravity_failures + 1
+                    retrying = 0 < self.antigravity_failures < 3
+                    self.root.after(5000 if retrying else 30000,
+                                    self.refresh_quota, name, antigravity)
+                else:
+                    self.root.after(300000, self.refresh_quota, name, codex)
+                previous = self.provider_data.get(name, [])
+                if not values or values == previous:
+                    continue
                 self.provider_data[name] = values
-                updated = True
-        if updated:
-            self.refresh_layout()
+                if [row[0] for row in previous] != [row[0] for row in values]:
+                    self.draw_provider(name, values)
+                    self.root.after_idle(self.dock)
+                else:
+                    for window, percent, reset, duration in values:
+                        key = (name, window)
+                        label, ring, _, _, diameter = self.clocks[key]
+                        old_percent = next(row[1] for row in previous if row[0] == window)
+                        if percent != old_percent:
+                            label.configure(text=f"{window} {percent:.0f}%", fg=quota_color(percent))
+                        self.clocks[key] = (label, ring, reset, duration, diameter)
+                self.update_clocks()
         self.root.after(150, self.receive)
 
 
@@ -440,8 +639,9 @@ if __name__ == "__main__":
         bar.provider_data["Codex"] = [("5h", 40, now + 7200, 18000)]
         bar.refresh_layout()
         root.update()
-        ring, reset, *_ = bar.clocks[0]
-        bar.show_clock_tip(type("Pointer", (), {"x_root": 100, "y_root": 100})(), reset)
+        key = ("Codex", "5h")
+        _, ring, *_ = bar.clocks[key]
+        bar.show_clock_tip(type("Pointer", (), {"x_root": 100, "y_root": 100})(), key)
         assert bar.clock_tip_label.cget("text").startswith("reset in ")
         bar.hide_clock_tip()
         assert len(ring.find_all()) == 4

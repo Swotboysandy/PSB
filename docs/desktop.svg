@@ -6,6 +6,9 @@
       <stop stop-color="#091322"/><stop offset="1" stop-color="#203d68"/>
     </linearGradient>
     <clipPath id="screen"><rect x="12" y="12" width="936" height="476" rx="16"/></clipPath>
+    <linearGradient id="ambient-tile" x2="0" y2="1">
+      <stop stop-color="#223247"/><stop offset="1" stop-color="#17212d"/>
+    </linearGradient>
   </defs>
   <rect width="960" height="500" rx="23" fill="#111722"/>
   <g clip-path="url(#screen)" font-family="system-ui, sans-serif">
@@ -23,12 +26,12 @@
     </g>
     <path d="M205 93v305" stroke="#334054"/>
     <g transform="translate(0 14)">
-    <g fill="#111820" stroke="#4a627c">
-      <rect x="757" y="286" width="171" height="24" rx="5"/>
-      <rect x="616" y="315" width="312" height="24" rx="5"/>
-      <rect x="616" y="344" width="312" height="24" rx="5"/>
-      <rect x="616" y="373" width="312" height="24" rx="5"/>
-      <rect x="757" y="402" width="171" height="24" rx="5"/>
+    <g fill="url(#ambient-tile)" stroke="#526a84">
+      <rect x="757" y="286" width="171" height="24" rx="12"/>
+      <rect x="616" y="315" width="312" height="24" rx="12"/>
+      <rect x="616" y="344" width="312" height="24" rx="12"/>
+      <rect x="616" y="373" width="312" height="24" rx="12"/>
+      <rect x="757" y="402" width="171" height="24" rx="12"/>
     </g>
     <g font-size="12" fill="#eff5ff">
       <text x="768" y="302">C: 128 GiB   ·   D: 256 GiB</text>
