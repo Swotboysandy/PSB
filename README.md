@@ -64,6 +64,21 @@ PSB uses Python and Tkinter for the overlay. It checks free space through the op
 - [`claude_status.py`](claude_status.py) saves Claude Code CLI `statusLine` quota snapshots for PSB.
 - [`packaging/PSB.iss`](packaging/PSB.iss) defines the Windows installer and Start menu shortcut.
 
+## FAQ
+
+### How do I track Claude, Codex, and Antigravity 5h/7d limits on Windows?
+Install `PSB-Setup.exe` from [Releases](https://github.com/Swotboysandy/PSB/releases/latest) (or run `python status_bar.py`). PSB automatically reads your existing signed-in **Codex CLI**, **Antigravity CLI (`agy`)**, and **Claude Code / Claude Desktop** local usage data and displays remaining quota percentages with reset countdown rings.
+
+### Does PSB require API keys, cookies, or a separate account?
+No. PSB runs locally with Python and Tkinter, reads only your existing local CLI outputs or cache files, and stores only layout/position preferences in `~/.config/portable-status-bar.json`.
+
+### How does Claude usage tracking work with Claude Desktop vs Claude Code CLI?
+- **Claude Code CLI**: Configure `claude_status.py` as your `statusLine` command in `~/.claude/settings.json` for live `5h` and `7d` windows with reset countdowns.
+- **Claude Desktop (Windows)**: Because Claude Desktop does not run the CLI `statusLine` hook, PSB automatically falls back to the latest snapshot in `%LOCALAPPDATA%\Claude-Data\claude_*\plan-usage-history.json` (showing `5h` if less than 5 hours old and `7d` if less than 7 days old).
+
+### Can I move PSB anywhere on my screen?
+Yes. Drag PSB to drop it anywhere — it remembers your exact coordinates. If it ever gets in your way, shake your mouse rapidly over it and it will dodge to another corner automatically.
+
 ## Contribute
 
 - [Open an issue](https://github.com/Swotboysandy/PSB/issues/new) to report a bug or suggest a feature. For bugs, include your OS, Python version, steps to reproduce, and what you expected. Remove credentials from any logs or screenshots.

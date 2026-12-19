@@ -1,12 +1,26 @@
 # PSB (Portable Status Bar)
 
-> PSB is a desktop overlay for free disk space and AI coding quotas. The Windows x64 installer bundles Python and Tkinter.
+> Lightweight, always-on-top Windows desktop widget for tracking Claude Code, Claude Desktop, OpenAI Codex, and Google Antigravity usage quotas, reset countdowns, and free disk space — with no API keys or extra account required.
 
-PSB displays remaining allowance and reset countdowns for the Codex CLI and Antigravity CLI using existing sign-ins. It has horizontal, stacked, and vertical layouts, along with corner snapping and size controls. Windows has been tested. The macOS source version has not been runtime-tested.
+## Key capabilities
+
+- **OpenAI Codex quota**: Live remaining 5h and 7d allowance plus reset countdown clocks from the signed-in Codex CLI.
+- **Claude quota**: Live 5h and 7d allowance from Claude Code CLI's `statusLine` hook (`claude_status.py`), with automatic fallback to Claude Desktop's local `plan-usage-history.json` on Windows.
+- **Google Antigravity quota**: Live remaining 5h and 7d allowance plus reset countdowns from the signed-in Antigravity CLI (`agy`).
+- **Disk space**: Real-time free storage in GiB (`C:` and `F:` on Windows; root and mounted volumes on macOS).
+- **Reset countdowns**: Hover over any percentage or clock ring to see the exact time left until the rate-limit window resets.
+- **Layouts & movement**: Horizontal, stacked, and vertical layouts, zoom controls (`-` / `+`), free drag-and-drop placement anywhere on screen, and an angry-hover dodge that sends the bar to another corner when you shake your cursor over it.
+- **Privacy**: Runs 100% locally. No separate PSB account, no telemetry, and no API key storage. Settings are stored in `~/.config/portable-status-bar.json`.
+
+## Platform status
+
+- **Windows (x64)**: Tested and supported. Installer (`PSB-Setup.exe`) bundles Python and Tkinter.
+- **macOS (source)**: Source code included (`python3 status_bar.py`), not yet runtime-tested on a Mac.
 
 ## Official sources
 
-- [README](https://github.com/Swotboysandy/PSB#readme): Overview, supported providers, and setup instructions
-- [Latest release](https://github.com/Swotboysandy/PSB/releases/latest): Windows installer
-- [Source code](https://github.com/Swotboysandy/PSB/blob/main/status_bar.py): Overlay, drive readings, and quota integrations
+- [README](https://github.com/Swotboysandy/PSB#readme): Overview, supported providers, FAQ, and setup instructions
+- [Latest release](https://github.com/Swotboysandy/PSB/releases/latest): Windows x64 installer (`PSB-Setup.exe`)
+- [Source code](https://github.com/Swotboysandy/PSB/blob/main/status_bar.py): Overlay, quota readers, free dragging, and reset clocks
+- [Claude status line helper](https://github.com/Swotboysandy/PSB/blob/main/claude_status.py): Saves Claude Code CLI `statusLine` quota snapshots for PSB
 - [Issues](https://github.com/Swotboysandy/PSB/issues): Bug reports and feature requests
