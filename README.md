@@ -10,7 +10,7 @@ Portable Status Bar (PSB) is an always-on-top Windows desktop widget for monitor
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.png">
   <img src="docs/screenshots/hero-light.png" alt="PSB above Claude token totals, Antigravity quota forecasts and a low-quota alert" width="100%">
 </picture><br>
-These screenshots use sample data to preview the next version’s design. The current download still has the older look.
+These screenshots use sample data.
 
 ## Screenshots
 
@@ -69,18 +69,26 @@ Settings for Claude, alerts, Copilot and startup.
 | --- | --- |
 | Drive space | Free storage in GiB. The current Windows build reads `C:` and `F:`. |
 | Codex quota | Remaining allowance and reset times from the signed-in Codex CLI. |
-| Claude quota | Remaining 5h and 7d allowance from Claude Code's status line (`claude_status.py`), with a fallback to Claude Desktop's local `plan-usage-history.json` when no live CLI cache is available. |
+| Claude quota | Live 5h and 7d allowance with reset times from your claude.ai session key (**Pro**, set in ⚙ Settings) or a signed-in Claude Code CLI. Without either, PSB shows Claude Desktop's saved reading while it is under 15 minutes old, then the tokens you used in the last 5 hours and 7 days, counted from Claude Code's logs on this PC. That needs no key or sign-in, and doesn't include chats on claude.ai. |
+| GitHub Copilot | Monthly premium-request allowance from the signed-in GitHub CLI (`gh`). **Pro** |
 | Antigravity quota | Remaining allowance and reset times from the signed-in Antigravity CLI (`agy`). |
 | Reset clocks | Hover over a quota percentage or its clock ring to see the time until that window resets. |
-| Layout & placement | Choose a single row, a stacked layout, or a vertical column. Drag PSB anywhere on screen, use **−** or **+** to resize, or shake the mouse over it rapidly to send it fleeing to another corner. PSB remembers these preferences. |
+| Alerts | A popup (with an optional sound) when any quota drops below 20% and 10%, and when a limit resets. **Pro** |
+| Usage graph & forecast | Click any AI tile to see usage over the current window and when you'll run out at your current pace. **Pro** |
+| Light & dark | Follows your Windows light/dark mode, or pick one under **Layout → Theme**. |
+| Layout & placement | Choose a single row (ideal along the top of the screen), a stacked layout, or a vertical column. Drag PSB anywhere on screen, use **−** or **+** to resize, or shake the mouse over it rapidly to send it fleeing to another corner. PSB remembers these preferences. |
 
 The quota percentage is the **allowance remaining**. Labels such as `5h` and `7d` identify the window. The hover countdown shows the **time remaining until reset**.
+
+## PSB Pro
+
+PSB is free to use for drive space and Codex, Claude and Antigravity quotas. **PSB Pro** adds live Claude usage, alerts, usage graphs with run-out forecasts, and Copilot tracking. Every install starts with a **14-day free trial** of Pro. To keep Pro, buy a license at [psb-license.vercel.app](https://psb-license.vercel.app) and paste the key into **⚙ Settings → PSB Pro → Activate**. Keys are checked offline.
 
 ## Quick start
 
 **Windows** · Download `PSB-Setup.exe` from [GitHub Releases](https://github.com/Swotboysandy/PSB/releases/latest), run the installer, then open **Portable Status Bar** from Start. The installer includes Python and Tkinter.
 
-**Run from source** · Download or clone the repository and run this command with Python 3 and Tkinter.
+**Run from source** · The source here is still version 0.1.0, without the new design or Pro features. Download or clone the repository and run this command with Python 3 and Tkinter.
 
 ```sh
 python status_bar.py
@@ -92,7 +100,7 @@ For live quotas, install and sign in to the CLI for each provider you want to tr
 
 ## How it works
 
-PSB uses Python and Tkinter for the overlay. It checks free space through the operating system and reads quota data through your existing CLI sessions (plus Claude Desktop's local usage history fallback on Windows). No separate PSB account is required. Appearance and position settings are stored locally in `~/.config/portable-status-bar.json`.
+PSB uses Python, Tkinter and Pillow for the overlay. It checks free space through the operating system and reads quota data through your existing CLI sessions (plus Claude Desktop's local usage history fallback on Windows). No separate PSB account is required. Appearance and position settings are stored locally in `~/.config/portable-status-bar.json`.
 
 - [`status_bar.py`](status_bar.py) contains the overlay, quota readers, and reset clocks.
 - [`claude_status.py`](claude_status.py) saves Claude Code CLI `statusLine` quota snapshots for PSB.
@@ -104,11 +112,12 @@ PSB uses Python and Tkinter for the overlay. It checks free space through the op
 Install `PSB-Setup.exe` from [Releases](https://github.com/Swotboysandy/PSB/releases/latest) (or run `python status_bar.py`). PSB automatically reads your existing signed-in **Codex CLI**, **Antigravity CLI (`agy`)**, and **Claude Code / Claude Desktop** local usage data and displays remaining quota percentages with reset countdown rings.
 
 ### Does PSB require API keys, cookies, or a separate account?
-No. PSB runs locally with Python and Tkinter, reads only your existing local CLI outputs or cache files, and stores only layout/position preferences in `~/.config/portable-status-bar.json`.
+No account is needed. PSB reads your existing signed-in CLIs and local files. The only secret it can hold is the optional claude.ai session key for live Claude usage: PSB encrypts it for your Windows user (DPAPI), stores it in `~/.config/psb-claude-session.bin`, and sends it only to claude.ai. Layout, alert and license settings live in `~/.config/portable-status-bar.json`; usage history for the graphs is in `~/.config/psb-history.json`.
 
 ### How does Claude usage tracking work with Claude Desktop vs Claude Code CLI?
+- **claude.ai session key (Pro, recommended)**: In ⚙ Settings, paste the `sessionKey` cookie from claude.ai (F12 → Application → Cookies). PSB then shows your live 5h and 7d limits with reset times. Click **Save & test** to check it.
 - **Claude Code CLI**: Configure `claude_status.py` as your `statusLine` command in `~/.claude/settings.json` for live `5h` and `7d` windows with reset countdowns.
-- **Claude Desktop (Windows)**: Because Claude Desktop does not run the CLI `statusLine` hook, PSB automatically falls back to the latest snapshot in `%LOCALAPPDATA%\Claude-Data\claude_*\plan-usage-history.json` (showing `5h` if less than 5 hours old and `7d` if less than 7 days old).
+- **Claude Desktop (Windows)**: Because Claude Desktop does not run the CLI `statusLine` hook, PSB falls back to the latest snapshot in `%LOCALAPPDATA%\Claude-Data\claude_*\plan-usage-history.json` while it is under 15 minutes old. Claude Desktop only saves these now and then, so older ones are hidden instead of being shown as your current quota.
 
 ### Can I move PSB anywhere on my screen?
 Yes. Drag PSB to drop it anywhere — it remembers your exact coordinates. If it ever gets in your way, shake your mouse rapidly over it and it will dodge to another corner automatically.
