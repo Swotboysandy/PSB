@@ -6,28 +6,62 @@ Portable Status Bar (PSB) is an always-on-top Windows desktop widget for monitor
 
 **If PSB is useful to you, please [star the repo](https://github.com/Swotboysandy/PSB).**
 
-![Windows desktop illustration showing PSB tucked above the taskbar in the bottom-right corner](docs/desktop.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.png">
+  <img src="docs/screenshots/hero-light.png" alt="PSB above Claude token totals, Antigravity quota forecasts and a low-quota alert" width="100%">
+</picture><br>
+These screenshots use sample data to preview the next version’s design. The current download still has the older look.
 
-*Fictional desktop with example drives and AI agents. PSB can be dragged anywhere or dodge to another corner.*
+## Screenshots
 
-<details>
-<summary>See the controls up close or view the text preview</summary>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/bar-dark.png">
+  <img src="docs/screenshots/bar-light.png" alt="Single row showing free space on C: and D:, Codex quota, Claude tokens, Antigravity limits and Copilot quota" width="100%">
+</picture><br>
+Disk space and AI usage in one row.
 
-![Close-up of PSB with drive space, quota clock rings, and a reset tooltip](docs/preview.svg)
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/claude-tokens-dark.png">
+  <img src="docs/screenshots/claude-tokens-light.png" alt="Claude Code used 3.6M tokens in five hours and 43.6M in seven days, with input, output and cache counts" width="440">
+</picture><br>
+Claude token usage by category.
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/usage-forecast-dark.png">
+  <img src="docs/screenshots/usage-forecast-light.png" alt="Antigravity charts predict the five-hour quota will run out before reset and the seven-day quota will last" width="409">
+</picture><br>
+Antigravity forecasts for both quota windows.
+</td>
+</tr>
+</table>
 
-```text
-                                      +-----------------------------+
-                                      | C: 128 GiB  D: 256 GiB    |
-                                      | Agent A     5h 68%   7d  12% |
-                                      | Agent C     5h 36%          |
-                                      | Agent B     5h 91%   7d 54% |
-                                      | Drag       Layout    -   +  |
-                                      +-----------------------------+
-----------------------------------------------------------------------
- [Start] [Search]                                           10:24
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/alert-dark.png">
+  <img src="docs/screenshots/alert-light.png" alt="Antigravity alert showing 19% of the five-hour quota left and 1 hour 12 minutes until reset" width="320">
+</picture><br>
+A warning when quota drops below 20%.
 
-</details>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/layout-stacked-dark.png">
+  <img src="docs/screenshots/layout-stacked-light.png" alt="Stacked PSB layout with four AI providers above the drives and controls" width="858">
+</picture><br>
+Stacked layout with separate rows for usage, drives and controls.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/layout-vertical-dark.png">
+  <img src="docs/screenshots/layout-vertical-light.png" alt="Vertical PSB layout with C: and D: above Codex, Claude, Antigravity and Copilot, followed by controls" width="269">
+</picture><br>
+Vertical layout for narrow spaces.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-dark.png">
+  <img src="docs/screenshots/settings-light.png" alt="PSB Pro settings with quota and reset alerts enabled, sound off, Copilot visible and Windows startup off" width="870">
+</picture><br>
+Settings for Claude, alerts, Copilot and startup.
 
 ## What PSB shows
 
