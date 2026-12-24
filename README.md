@@ -67,7 +67,7 @@ Settings for Claude, alerts, Copilot and startup.
 
 | Feature | Details |
 | --- | --- |
-| Drive space | Free storage in GiB. The current Windows build reads `C:` and `F:`. |
+| Drive space | Free storage in GiB on each of your PC’s fixed drives. USB sticks and network drives aren’t shown. |
 | Codex quota | Remaining allowance and reset times from the signed-in Codex CLI. |
 | Claude quota | Live 5h and 7d allowance with reset times from your claude.ai session key (**Pro**, set in ⚙ Settings) or a signed-in Claude Code CLI. Without either, PSB shows Claude Desktop's saved reading while it is under 15 minutes old, then the tokens you used in the last 5 hours and 7 days, counted from Claude Code's logs on this PC. That needs no key or sign-in, and doesn't include chats on claude.ai. |
 | GitHub Copilot | Monthly premium-request allowance from the signed-in GitHub CLI (`gh`). **Pro** |
